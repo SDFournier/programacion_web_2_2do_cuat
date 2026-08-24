@@ -4,6 +4,8 @@ const express = require('express');
 const app = express();
 const port = process.env.PORT ?? 3000;
 
+app.use(express.json());
+
 const products = [
   { id: 1, name: 'Yerba', price: 3000 },
   { id: 2, name: 'Café', price: 4500 },
@@ -11,6 +13,11 @@ const products = [
 ];
 
 app.get('/products', (req, res) => {
+  res.json(products);
+});
+
+app.post('/products', (req, res) => {
+  products.push(req.body);
   res.json(products);
 });
 
