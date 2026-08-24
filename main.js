@@ -16,6 +16,17 @@ app.get('/products', (req, res) => {
   res.status(200).json(products);
 });
 
+app.get('/products/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const product = products.find((item) => item.id === id);
+
+  if (!product) {
+    return res.status(404).json({ message: 'Producto no encontrado' });
+  }
+
+  return res.status(200).json(product);
+});
+
 app.post('/products', (req, res) => {
   products.push(req.body);
   res.status(201).json(req.body);
