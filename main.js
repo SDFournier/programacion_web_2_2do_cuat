@@ -1,24 +1,20 @@
 require('dotenv').config();
 const express = require('express');
+const productsRepository = require('./products.repository');
 
 const app = express();
 const port = process.env.PORT ?? 3000;
 
 app.use(express.json());
 
-const products = [
-  { id: 1, name: 'Yerba', price: 3000 },
-  { id: 2, name: 'Café', price: 4500 },
-  { id: 3, name: 'Té', price: 2500 },
-];
-
-app.get('/products', (req, res) => {
+app.get('/products', async (req, res) => {
+  const products = await productsRepository.findAll();
   res.status(200).json(products);
 });
 
-app.get('/products/:id', (req, res) => {
+app.get('/products/:id', async (req, res) => {
   const id = Number(req.params.id);
-  const product = products.find((item) => item.id === id);
+  const product = await productsRepository.findById(id);
 
   if (!product) {
     return res.status(404).json({ message: 'Producto no encontrado' });
@@ -27,9 +23,9 @@ app.get('/products/:id', (req, res) => {
   return res.status(200).json(product);
 });
 
-app.post('/products', (req, res) => {
-  products.push(req.body);
-  res.status(201).json(req.body);
+app.post('/products', async (req, res) => {
+  const product = await productsRepository.create(req.body);
+  res.status(201).json(product);
 });
 
 app.listen(port, () => {
