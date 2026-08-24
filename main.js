@@ -13,12 +13,12 @@ const products = [
 ];
 
 app.get('/products', (req, res) => {
-  res.json(products);
+  res.status(200).json(products);
 });
 
 app.post('/products', (req, res) => {
   products.push(req.body);
-  res.json(products);
+  res.status(201).json(req.body);
 });
 
 app.listen(port, () => {
