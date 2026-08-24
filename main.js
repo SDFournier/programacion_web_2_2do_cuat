@@ -1,31 +1,43 @@
 require('dotenv').config();
 const express = require('express');
-const productsRepository = require('./products.repository');
+const productsService = require('./products.service');
 
 const app = express();
 const port = process.env.PORT ?? 3000;
 
 app.use(express.json());
 
-app.get('/products', async (req, res) => {
-  const products = await productsRepository.findAll();
-  res.status(200).json(products);
-});
-
-app.get('/products/:id', async (req, res) => {
-  const id = Number(req.params.id);
-  const product = await productsRepository.findById(id);
-
-  if (!product) {
-    return res.status(404).json({ message: 'Producto no encontrado' });
+app.get('/products', async (req, res, next) => {
+  try {
+    const products = await productsService.listProducts();
+    res.status(200).json(products);
+  } catch (error) {
+    next(error);
   }
-
-  return res.status(200).json(product);
 });
 
-app.post('/products', async (req, res) => {
-  const product = await productsRepository.create(req.body);
-  res.status(201).json(product);
+app.get('/products/:id', async (req, res, next) => {
+  try {
+    const product = await productsService.getProductById(req.params.id);
+    res.status(200).json(product);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/products', async (req, res, next) => {
+  try {
+    const product = await productsService.createProduct(req.body);
+    res.status(201).json(product);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.use((error, req, res, next) => {
+  res.status(error.status ?? 500).json({
+    message: error.message ?? 'Error interno del servidor',
+  });
 });
 
 app.listen(port, () => {

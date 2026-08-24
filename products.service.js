@@ -1,3 +1,5 @@
+const repository = require('./products.repository');
+
 function createHttpError(status, message) {
   const error = new Error(message);
   error.status = status;
@@ -14,4 +16,33 @@ function validateProductInput(input) {
   }
 }
 
-module.exports = { createHttpError, validateProductInput };
+async function listProducts() {
+  return repository.findAll();
+}
+
+async function getProductById(rawId) {
+  const id = Number(rawId);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    throw createHttpError(400, 'El id debe ser un entero positivo');
+  }
+
+  const product = await repository.findById(id);
+
+  if (!product) {
+    throw createHttpError(404, 'Producto no encontrado');
+  }
+
+  return product;
+}
+
+async function createProduct(input) {
+  const productInput = input ?? {};
+  validateProductInput(productInput);
+  return repository.create({
+    name: productInput.name.trim(),
+    price: productInput.price,
+  });
+}
+
+module.exports = { listProducts, getProductById, createProduct };
